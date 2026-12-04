@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo de gestión TI - Control de Licencias</title>
+    <style>
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #d5dbbf;
+            color: #000;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        /* Encabezado */
+        header {
+            background-color: #82a6f5;
+            color: white;
+            text-align: center;
+            padding: 25px 15px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        header p {
+            margin: 5px 0 0;
+            opacity: 0.9;
+        }
+
+        .estado-sesion {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 4px 14px;
+            border-radius: 999px;
+            background-color: rgba(255, 255, 255, 0.25);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        /*Barra de navegacion flexbox */
+        nav {
+            background-color: #89b2db;
+        }
+
+        nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        nav ul li a {
+            display: block;
+            color: black;
+            text-decoration: none;
+            padding: 12px 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        nav ul li a:hover {
+            background-color: white;
+            color: rgb(161, 192, 255);
+        }
+
+        /*Contenedor main */
+        main {
+            max-width: 860px;
+            margin: 30px auto;
+            padding: 25px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        section h2 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+
+        fieldset {
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 18px 20px;
+            margin-bottom: 22px;
+        }
+
+        legend {
+            padding: 0 8px;
+            color: #2c3e50;
+        }
+
+        .grid-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        label {
+            display: block;
+            margin-top: 8px;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 1rem;
+            background-color: #f8fafc;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #82a6f5;
+            box-shadow: 0 0 0 3px rgba(130, 166, 245, 0.25);
+            background-color: #ffffff;
+        }
+
+        .acciones {
+            margin-top: 16px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background-color: #3b6ef5;
+            color: #ffffff;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.25s ease, transform 0.2s ease;
+        }
+
+        button:hover {
+            background-color: #2856d6;
+            transform: scale(1.02);
+        }
+
+        button.secundario {
+            background-color: #5b84c4;
+        }
+
+        button.secundario:hover {
+            background-color: #466ba6;
+        }
+
+        button.peligro {
+            background-color: #d9534f;
+        }
+
+        button.peligro:hover {
+            background-color: #b52b27;
+        }
+
+        .pista {
+            font-size: 0.9rem;
+            color: #475569;
+            margin: 4px 0 12px;
+        }
+
+        .mensaje {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 0.92rem;
+            display: none;
+        }
+
+        .mensaje.ok {
+            display: block;
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .mensaje.error {
+            display: block;
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        /*Tabla licencias */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 14px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 1px solid #cbd5e1;
+            font-size: 0.95rem;
+        }
+
+        th {
+            background-color: #eef4ff;
+            color: #2c3e50;
+            font-weight: 700;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .badge.activa {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .badge.vencida {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        /*Centrado del footer */
+        footer {
+            text-align: center;
+            padding: 15px;
+            margin-top: 20px;
+            color: #333;
+            font-size: 0.9rem;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Sistema de Gestion de Servicios IT (U.P.B.C.)</h1>
+        <p>Modulo de Control de Licencias de Software</p>
+        <div id="badge-sesion" class="estado-sesion">Sin sesion activa</div>
+    </header>
+    <hr>
+
+    <nav>
+        <ul>
+            <li><a href="#sec-login">Inicio de Sesion</a></li>
+            <li><a href="#sec-registro">Registrar Licencia</a></li>
+            <li><a href="#sec-listado">Consultar Licencias</a></li>
+        </ul>
+    </nav>
+    <hr>
+
+    <main>
+        <section>
+            <h2>Administración de Licencias</h2>
+            <p>Inicia sesión como administrador de TI para registrar o consultar las licencias almacenadas.</p>
+
+            <!-- Login -->
+            <fieldset id="sec-login">
+                <legend><strong>1. Iniciar Sesión (Admin de TI)</strong></legend>
+                <p class="pista">Usuario de prueba: <strong>admin</strong> | Contraseña: <strong>admin123</strong></p>
+
+                <form id="form-login">
+                    <div class="grid-form">
+                        <div>
+                            <label for="usuario">Usuario:</label>
+                            <input type="text" id="usuario" name="usuario" placeholder="admin" required>
+                        </div>
+                        <div>
+                            <label for="password">Contraseña:</label>
+                            <input type="password" id="password" name="password" placeholder="••••••••" required>
+                        </div>
+                    </div>
+                    <div class="acciones">
+                        <button type="submit">Iniciar Sesión</button>
+                        <button type="button" id="btn-logout" class="peligro">Cerrar Sesión</button>
+                    </div>
+                </form>
+                <div id="msg-login" class="mensaje"></div>
+            </fieldset>
+
+            <!-- Registrar nueva licencia -->
+            <fieldset id="sec-registro">
+                <legend><strong>2. Registrar Nueva Licencia</strong></legend>
+
+                <form id="form-licencia">
+                    <div class="grid-form">
+                        <div>
+                            <label for="nombre_software">Nombre del Software:</label>
+                            <input type="text" id="nombre_software" name="nombre_software" placeholder="Ej. Microsoft Office 365" required>
+                        </div>
+                        <div>
+                            <label for="clave_licencia">Clave de Licencia:</label>
+                            <input type="text" id="clave_licencia" name="clave_licencia" placeholder="Ej. XXXXX-XXXXX-XXXXX" required>
+                        </div>
+                        <div>
+                            <label for="proveedor">Proveedor:</label>
+                            <input type="text" id="proveedor" name="proveedor" placeholder="Ej. Microsoft" required>
+                        </div>
+                        <div>
+                            <label for="estatus">Estatus:</label>
+                            <select id="estatus" name="estatus" required>
+                                <option value="Activa">Activa</option>
+                                <option value="Vencida">Vencida</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="acciones">
+                        <button type="submit">Guardar Licencia</button>
+                    </div>
+                </form>
+                <div id="msg-crear" class="mensaje"></div>
+            </fieldset>
+
+            <!-- Consultar y mostrar licencias -->
+            <fieldset id="sec-listado">
+                <legend><strong>3. Licencias Registradas</strong></legend>
+
+                <div class="acciones">
+                    <button type="button" id="btn-listar" class="secundario">Consultar Licencias</button>
+                </div>
+                <div id="msg-listar" class="mensaje"></div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Software</th>
+                            <th>Clave de Licencia</th>
+                            <th>Proveedor</th>
+                            <th>Estatus</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-licencias">
+                        <tr>
+                            <td colspan="5">Previsualización de licencias...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </fieldset>
+        </section>
+    </main>
+
+    
+    <footer>
+        <p>&copy; 250218 - Brandon de Jesus Garza Jasso</p>
+    </footer>
+
+    <script>
+        const API_BASE = window.location.port === "5000" ? "" : "http://127.0.0.1:5000";
+
+        const badgeSesion = document.getElementById("badge-sesion");
+        const msgLogin = document.getElementById("msg-login");
+        const msgCrear = document.getElementById("msg-crear");
+        const msgListar = document.getElementById("msg-listar");
+        const tablaLicencias = document.getElementById("tabla-licencias");
+
+        function mostrarMensaje(elemento, texto, esError = false) {
+            elemento.textContent = texto;
+            elemento.className = esError ? "mensaje error" : "mensaje ok";
+        }
+
+        async function actualizarEstadoSesion() {
+            try {
+                const resp = await fetch(`${API_BASE}/api/sesion`, {
+                    method: "GET",
+                    credentials: "include"
+                });
+                const data = await resp.json();
+                if (data.autenticado) {
+                    badgeSesion.textContent = `Sesión activa: ${data.usuario} (${data.rol})`;
+                } else {
+                    badgeSesion.textContent = "Sin sesión activa";
+                }
+            } catch (err) {
+                badgeSesion.textContent = "Servidor no disponible :/";
+            }
+        }
+
+        // Login
+        document.getElementById("form-login").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const usuario = document.getElementById("usuario").value.trim();
+            const password = document.getElementById("password").value;
+
+            try {
+                const resp = await fetch(`${API_BASE}/api/login`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "include",
+                    body: JSON.stringify({ usuario, password })
+                });
+                const data = await resp.json();
+
+                if (!resp.ok) {
+                    mostrarMensaje(msgLogin, data.error || "Error al iniciar sesión.", true);
+                    return;
+                }
+
+                mostrarMensaje(msgLogin, data.mensaje);
+                await actualizarEstadoSesion();
+                await consultarLicencias();
+            } catch (err) {
+                mostrarMensaje(msgLogin, "No se pudo conectar con servidor_licencias.py.", true);
+            }
+        });
+
+        // Logout
+        document.getElementById("btn-logout").addEventListener("click", async () => {
+            try {
+                const resp = await fetch(`${API_BASE}/api/logout`, {
+                    method: "POST",
+                    credentials: "include"
+                });
+                const data = await resp.json();
+                mostrarMensaje(msgLogin, data.mensaje);
+                tablaLicencias.innerHTML = '<tr><td colspan="5">Sesión cerrada.</td></tr>';
+                await actualizarEstadoSesion();
+            } catch (err) {
+                mostrarMensaje(msgLogin, "Error al cerrar sesión.", true);
+            }
+        });
+
+        // Registrar licencia (POST)
+        document.getElementById("form-licencia").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const payload = {
+                nombre_software: document.getElementById("nombre_software").value.trim(),
+                clave_licencia: document.getElementById("clave_licencia").value.trim(),
+                proveedor: document.getElementById("proveedor").value.trim(),
+                estatus: document.getElementById("estatus").value
+            };
+
+            try {
+                const resp = await fetch(`${API_BASE}/api/licencias/crear`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "include",
+                    body: JSON.stringify(payload)
+                });
+                const data = await resp.json();
+
+                if (!resp.ok) {
+                    mostrarMensaje(msgCrear, data.error || "No se pudo registrar la licencia.", true);
+                    return;
+                }
+
+                mostrarMensaje(msgCrear, `${data.mensaje} (ID: ${data.licencia.id})`);
+                e.target.reset();
+                await consultarLicencias();
+            } catch (err) {
+                mostrarMensaje(msgCrear, "Error de conexión con el servidor.", true);
+            }
+        });
+
+        // Consultar licencias (GET)
+        async function consultarLicencias() {
+            try {
+                const resp = await fetch(`${API_BASE}/api/licencias/listar`, {
+                    method: "GET",
+                    credentials: "include"
+                });
+                const data = await resp.json();
+
+                if (!resp.ok) {
+                    mostrarMensaje(msgListar, data.error || "No autorizado.", true);
+                    tablaLicencias.innerHTML = '<tr><td colspan="5">Inicia sesión para ver las licencias.</td></tr>';
+                    return;
+                }
+
+                msgListar.className = "mensaje";
+                if (data.licencias.length === 0) {
+                    tablaLicencias.innerHTML = '<tr><td colspan="5">No hay licencias registradas aún.</td></tr>';
+                    return;
+                }
+
+                tablaLicencias.innerHTML = "";
+                data.licencias.forEach((lic) => {
+                    const tr = document.createElement("tr");
+                    const claseBadge = lic.estatus === "Activa" ? "activa" : "vencida";
+
+                    const tdId = document.createElement("td");
+                    tdId.textContent = lic.id;
+
+                    const tdSoftware = document.createElement("td");
+                    tdSoftware.textContent = lic.nombre_software;
+
+                    const tdClave = document.createElement("td");
+                    tdClave.textContent = lic.clave_licencia;
+
+                    const tdProveedor = document.createElement("td");
+                    tdProveedor.textContent = lic.proveedor;
+
+                    const tdEstatus = document.createElement("td");
+                    const span = document.createElement("span");
+                    span.className = `badge ${claseBadge}`;
+                    span.textContent = lic.estatus;
+                    tdEstatus.appendChild(span);
+
+                    tr.append(tdId, tdSoftware, tdClave, tdProveedor, tdEstatus);
+                    tablaLicencias.appendChild(tr);
+                });
+            } catch (err) {
+                mostrarMensaje(msgListar, "Error de conexión con el servidor.", true);
+            }
+        }
+
+        document.getElementById("btn-listar").addEventListener("click", consultarLicencias);
+
+        <!-- Verificar estado de sesión al cargar la página -->
+        actualizarEstadoSesion();
+    </script>
+</body>
+</html>
